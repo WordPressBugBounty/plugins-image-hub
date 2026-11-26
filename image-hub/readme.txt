@@ -3,9 +3,9 @@
 Contributors: ExtendThemes
 Tags: Unsplash, Openverse, Pixabay, Pexels, giphy, Stock Photos, photos, free photos
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -52,6 +52,12 @@ By using Image Hub, you agree to our Terms of Use and Privacy Policy. We recomme
 
 
 == Changelog ==
+
+= 1.4.0 =
+- Added support for WordPress 7.2 and PHP 8.5
+- Fixed a fatal error when opening media-upload.php?type=image_hub_tab directly
+- Fixed the max. width / height being empty in the Image Hub page and media modal, and images not being resized, until the Image Sizes settings were saved
+- The image list now opens with a "nature" search instead of each provider's latest images
 
 = 1.3.0 =
 - Security: API keys are no longer included in admin pages for users who can't manage Image Hub settings

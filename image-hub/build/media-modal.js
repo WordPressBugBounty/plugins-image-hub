@@ -801,6 +801,9 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 var searchUrl = image_hub_data.searchUrl;
 var PER_PAGE = 30;
+// Searched when the search box is empty. Without a term the providers send their latest /
+// curated feeds, which nothing filters and can show anything.
+var DEFAULT_SEARCH_TERM = "nature";
 var defaultPagination = {
   currentPage: 1,
   totalPages: 1,
@@ -819,7 +822,7 @@ var ImageProvider = function ImageProvider(_ref) {
     _useState4 = _slicedToArray(_useState3, 2),
     searchTerm = _useState4[0],
     setSearchTerm = _useState4[1];
-  var _useState5 = (0,external_wp_element_namespaceObject.useState)(""),
+  var _useState5 = (0,external_wp_element_namespaceObject.useState)(DEFAULT_SEARCH_TERM),
     _useState6 = _slicedToArray(_useState5, 2),
     lastSearchTerm = _useState6[0],
     setLastSearchTerm = _useState6[1];
@@ -861,15 +864,24 @@ var ImageProvider = function ImageProvider(_ref) {
     }
   }, [images, searchTerm, pagination, provider, additionalQueryParams, lastSearchTerm]);
   (0,external_wp_element_namespaceObject.useEffect)(function () {
+    var _parsedSession;
     var saved = sessionStorage.getItem("image_hub_session");
-    if (saved) {
+    // Sessions saved without a term hold the unfiltered feeds, so search again instead.
+    var parsedSession = null;
+    try {
+      parsedSession = saved ? JSON.parse(saved) : null;
+    } catch (e) {}
+    if (saved && (_parsedSession = parsedSession) !== null && _parsedSession !== void 0 && _parsedSession.searchTerm) {
       try {
         //dont know yet if saving all images json is correct , but keeps history consistent 
         var parsed = JSON.parse(saved);
         if (parsed.images) setImages(parsed.images);
         if (parsed.searchTerm) {
           setLastSearchTerm(parsed.searchTerm);
-          setSearchTerm(parsed.searchTerm);
+          // The default term isn't put in the box; it stays empty.
+          if (parsed.searchTerm !== DEFAULT_SEARCH_TERM) {
+            setSearchTerm(parsed.searchTerm);
+          }
         }
         if (parsed.provider) setProvider(parsed.provider);
         if (parsed.additionalQueryParams) setAdditionalQueryParams(parsed.additionalQueryParams);
@@ -914,6 +926,7 @@ var ImageProvider = function ImageProvider(_ref) {
     var page = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : pagination.currentPage;
     var reset = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
     var additional_query_params = arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : additionalQueryParams;
+    query = (query || "").trim() ? query : DEFAULT_SEARCH_TERM;
     setIsLoading(true);
     if (reset) {
       setPagination(defaultPagination);
@@ -2178,7 +2191,9 @@ var ProvidersAndFilters = function ProvidersAndFilters(_ref) {
       setSearchTerm(val);
     },
     onBlur: function onBlur() {
-      if (searchTerm.replaceAll(" ", "") != lastSearchTerm.replaceAll(" ", "")) {
+      // An empty box searches the default term, so it isn't a change.
+      var term = searchTerm.trim() ? searchTerm : DEFAULT_SEARCH_TERM;
+      if (term.replaceAll(" ", "") != lastSearchTerm.replaceAll(" ", "")) {
         handleSearch();
       }
     },

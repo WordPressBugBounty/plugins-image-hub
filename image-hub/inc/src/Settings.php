@@ -21,6 +21,24 @@ class Settings
 
     const PROVIDERS = array('unsplash', 'openverse', 'pixabay', 'pexels', 'giphy');
 
+    // Used until the Image Sizes settings are saved. A saved 0 / blank means "no limit".
+    const DEFAULT_MAX_IMAGE_WIDTH  = 1600;
+    const DEFAULT_MAX_IMAGE_HEIGHT = 1200;
+
+    /**
+     * Max. width / height, with the defaults when they were never saved. The settings are read
+     * before init registers the setting defaults, so get_option() needs them passed explicitly.
+     */
+    public static function get_max_image_width()
+    {
+        return get_option('image_hub_max_image_width', self::DEFAULT_MAX_IMAGE_WIDTH);
+    }
+
+    public static function get_max_image_height()
+    {
+        return get_option('image_hub_max_image_height', self::DEFAULT_MAX_IMAGE_HEIGHT);
+    }
+
     public function __construct()
     {
         add_action('init', array($this, 'image_hub_register_settings'));
@@ -98,8 +116,8 @@ class Settings
             'image_hub_api_keys_pexels_api_key'     => get_option('image_hub_api_keys_pexels_api_key'),
             'image_hub_api_keys_pixabay_api_key'    => get_option('image_hub_api_keys_pixabay_api_key'),
             'image_hub_api_keys_unsplash_access_key' => get_option('image_hub_api_keys_unsplash_access_key'),
-            'image_hub_max_image_height'            => get_option('image_hub_max_image_height'),
-            'image_hub_max_image_width'             => get_option('image_hub_max_image_width'),
+            'image_hub_max_image_height'            => self::get_max_image_height(),
+            'image_hub_max_image_width'             => self::get_max_image_width(),
             'image_hub_enable_unsplash'             => (bool) get_option('image_hub_enable_unsplash', true),
             'image_hub_enable_openverse'            => (bool) get_option('image_hub_enable_openverse', true),
             'image_hub_enable_pixabay'              => (bool) get_option('image_hub_enable_pixabay', true),
@@ -217,7 +235,7 @@ class Settings
             'image_hub_max_image_height',
             array(
                 'type'              => 'integer',
-                'default'           => 1200,
+                'default'           => self::DEFAULT_MAX_IMAGE_HEIGHT,
                 'sanitize_callback' => array($this, 'image_hub_sanitize_number'),
                 'show_in_rest'      => true,
             )
@@ -228,7 +246,7 @@ class Settings
             'image_hub_max_image_width',
             array(
                 'type'              => 'integer',
-                'default'           => 1600,
+                'default'           => self::DEFAULT_MAX_IMAGE_WIDTH,
                 'sanitize_callback' => array($this,'image_hub_sanitize_number'),
                 'show_in_rest'      => true,
             )

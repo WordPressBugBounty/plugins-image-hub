@@ -215,8 +215,8 @@ class Utils
             return;
         }
 
-        $max_width  = get_option('image_hub_max_image_width');
-        $max_height = get_option('image_hub_max_image_height');
+        $max_width  = Settings::get_max_image_width();
+        $max_height = Settings::get_max_image_height();
         if ($max_width || $max_height) {
             $editor->resize($max_width, $max_height, false);
             $editor->save($file_path);

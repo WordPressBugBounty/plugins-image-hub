@@ -18,8 +18,6 @@ class MediaModal
         if (get_option('image_hub_enable_media_modal', true)) {
             add_action('admin_enqueue_scripts', array($this, 'image_hub_enqueue_media_library_scripts'));
 			add_action('elementor/editor/after_enqueue_styles', array($this, 'image_hub_enqueue_media_library_scripts'));
-            // add_action('print_media_templates', array($this, 'image_hub_create_media_library_root'));
-            add_action('media_upload_image_hub_tab', array($this, 'image_hub_media_upload_handler'));
 
             add_action('wp_ajax_image_hub_download_image_to_library', array($this, 'image_hub_download_to_library'));
 
@@ -88,8 +86,8 @@ class MediaModal
         $image_url = isset($_POST['image_url']) ? esc_url_raw(wp_unslash($_POST['image_url'])) : '';
 
         if (isset($_POST['provider']) && $_POST['provider'] === 'unsplash') {
-            $max_width  = get_option('image_hub_max_image_width');
-            $max_height = get_option('image_hub_max_image_height');
+            $max_width  = Settings::get_max_image_width();
+            $max_height = Settings::get_max_image_height();
             //here add query param of width and height to the image url
             if ($max_height || $max_width)
                 if ($max_height > 0 && $max_width > 0) {
